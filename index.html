@@ -88,6 +88,7 @@
   </div>
   <div id="abtn">A</div>
 </div>
+<div id="safe" style="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="hint">tip: turn your screen sideways for a bigger view ♥</div>
 <div id="before">
   <h3>BEFORE YOU PLAY ♥</h3>
@@ -477,7 +478,11 @@ function resize() {
   const touchOn = document.getElementById('touch').classList.contains('on');
   if (touchOn && vw > vh) {
     const vmin = Math.min(vw, vh), pad = Math.min(vmin * 0.30, 150), ab = Math.min(vmin * 0.22, 92);
-    availW = vw - 2 * Math.max(pad + 18, ab + 28);
+    // the iPhone's notch / Dynamic Island pushes the D-pad and A button inward: reserve that space too
+    const sf = getComputedStyle(document.getElementById('safe'));
+    const insL = parseFloat(sf.paddingLeft) || 0, insR = parseFloat(sf.paddingRight) || 0;
+    const left = Math.max(12, insL) + pad + 6, right = Math.max(18, insR) + ab + 10;
+    availW = vw - 2 * Math.max(left, right);
   }
   let s = Math.min(availW / W, vh / H);
   if (s >= 2) s = Math.floor(s * 4) / 4;   // snap big screens to quarter steps for crisper pixels
